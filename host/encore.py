@@ -510,13 +510,14 @@ def writetest(args):
     return out
 
 
-def test(args):
+def test(args, build_first=True):
     """Build and deploy the written test, then run it against the buggy driver and the fixed one."""
     run = RUNS / args.run
     log = Log(run / "encore.log")
     name = "encore_" + args.run
-    build()
-    deploy()
+    if build_first:
+        build()
+        deploy()
     log("== test: %s against busdrv and busdrv-fixed" % name)
     result = {}
     for drv, key in (("busdrv", "test_busdrv"), ("busdrv-fixed", "test_fixed")):
@@ -571,9 +572,11 @@ def all_runs(args):
             info.update(got)
         else:
             writetest(a)
+    build()
+    deploy()
     for info in rows:
         if "steps" in info:
-            info.update(test(argparse.Namespace(**dict(vars(args), run=info["run"]))))
+            info.update(test(argparse.Namespace(**dict(vars(args), run=info["run"])), build_first=False))
             run_report(info)
     # The path where the crash does not come back: seed 1's messages into the fixed driver.
     a = argparse.Namespace(**dict(vars(args), run=rows[0]["run"], driver="busdrv-fixed"))
