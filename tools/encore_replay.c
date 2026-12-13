@@ -138,13 +138,13 @@ int main(int argc, char **argv)
     }
 
     uint32_t sent = 0, implicit = 0, skipped = 0;
-    int gone = 0;
     static uint8_t reply[4096];
     for (uint32_t i = 1; i <= head.slots; i++) {
         if (!keep[i])
             continue;
         const encore_rec_t *r = (const encore_rec_t *)(recs + (size_t)(i - 1) * head.slot_size);
         int *fd = conn_fd(r->pid, r->coid);
+        int gone = 0;   /* a hint that the driver died; waitpid() has the last word */
         if (!fd) {
             skipped++;
             continue;
@@ -163,9 +163,11 @@ int main(int argc, char **argv)
             if (*fd != -1)
                 close(*fd);
             *fd = open(path, oflag);
+            gone = *fd == -1;
         } else {
             if (*fd == -1) {   /* its open was before the ring's oldest message */
                 *fd = open(head.mount, O_RDWR);
+                gone = *fd == -1;
                 implicit++;
             }
             if (r->type == _IO_CLOSE) {
@@ -179,7 +181,8 @@ int main(int argc, char **argv)
             }
         }
         sent++;
-        if (ended(child, &status, gone || access(head.mount, F_OK) == -1 ? 2000 : 0)) {
+        /* the driver is our child: waitpid() sees its death without sending it anything */
+        if (ended(child, &status, gone ? 2000 : 0)) {
             printf("encore_replay: the driver died at replayed message %u of %u "
                    "(file message %u, recorded #%llu, type 0x%x), ",
                    sent, chosen, i, (unsigned long long)r->seq, r->type);

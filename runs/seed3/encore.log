@@ -1,0 +1,21 @@
+== crash: bench traffic against the sample driver (seed 3)
+bench: driver went away after 231 client operations (frames 127, reads 91, selects 5, channel changes 6, reopens 2)
+core file: /var/dumper/busdrv.core
+encore_dump: saved 237 messages from /encore.busdrv (237 recorded since the driver started, 0 not usable), driver path /dev/sensbus
+crash line, from the core file: io_write() at busdrv.c:67
+== replay: the saved messages into a fresh copy of busdrv
+encore_replay: the driver died at replayed message 236 of 237 (file message 237, recorded #237, type 0x102), ended by signal 11 (segmentation violation)
+encore_replay: messages sent 236, opened implicitly 0, skipped 1
+crash line, original core: io_write() at busdrv.c:67
+crash line, replay core:   io_write() at busdrv.c:67
+same line: yes, on replay 1
+== shrink: drop messages while a fresh copy still dies at io_write() at busdrv.c:67
+replay length: 237 messages before shrinking, 4 after (34 replay runs while shrinking)
+  #186   pid 9191445 fd 3: devctl BUS_SET_CHANNELS(6)
+  #234   pid 9191445 fd 4: devctl BUS_SELECT(5)
+  #236   pid 9191445 fd 5: devctl BUS_SET_CHANNELS(4)
+  #237   pid 9191445 fd 3: write 47 bytes
+test written: sample/tests/encore_seed3.c (4 steps)
+== test: encore_seed3 against busdrv and busdrv-fixed
+on busdrv: encore_seed3: FAILS, the driver died at step 4 of 4 (exit 1)
+on busdrv-fixed: encore_seed3: passes, the driver lived through all 4 steps (exit 0)

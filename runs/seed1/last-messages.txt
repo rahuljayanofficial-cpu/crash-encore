@@ -1,0 +1,13 @@
+The crash did not come back in 3 replays into busdrv-fixed. The last 12 messages it received:
+#928   pid 983061 fd 3: read 80 bytes
+#929   pid 983061 fd 3: write 12 bytes
+#930   pid 983061 fd 3: write 28 bytes
+#931   pid 983061 fd 4: read 80 bytes
+#932   pid 983061 fd 3: read 80 bytes
+#933   pid 983061 fd 3: write 23 bytes
+#934   pid 983061 fd 5: write 10 bytes
+#935   pid 983061 fd 3: read 80 bytes
+#936   pid 983061 fd 3: write 43 bytes
+#937   pid 983061 fd 4: devctl BUS_SET_CHANNELS(7)
+#938   pid 983061 fd 4: read 80 bytes
+#939   pid 983061 fd 3: write 25 bytes
