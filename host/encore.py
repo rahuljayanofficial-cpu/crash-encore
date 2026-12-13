@@ -372,6 +372,8 @@ def shrink(args):
             rest = items[:start] + items[start + size:]
             if dies_there(rest):
                 items, n = rest, max(n - 1, 2)
+                print("  %d messages left, the crash still comes back (replay run %d)"
+                      % (len(items), count[0]), flush=True)
                 break
         else:
             if n >= len(items):
@@ -509,10 +511,12 @@ def writetest(args):
 
 
 def test(args):
-    """Run the written test against the buggy driver and the fixed one."""
+    """Build and deploy the written test, then run it against the buggy driver and the fixed one."""
     run = RUNS / args.run
     log = Log(run / "encore.log")
     name = "encore_" + args.run
+    build()
+    deploy()
     log("== test: %s against busdrv and busdrv-fixed" % name)
     result = {}
     for drv, key in (("busdrv", "test_busdrv"), ("busdrv-fixed", "test_fixed")):
@@ -567,8 +571,6 @@ def all_runs(args):
             info.update(got)
         else:
             writetest(a)
-    build()
-    deploy()
     for info in rows:
         if "steps" in info:
             info.update(test(argparse.Namespace(**dict(vars(args), run=info["run"]))))

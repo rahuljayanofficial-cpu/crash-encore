@@ -7,6 +7,11 @@ asked to do before, so nobody can make it crash again or tell whether a fix work
 driver was asked: in QNX every client request reaches a resource manager as a message, so the messages a driver
 received are its whole input from its clients.
 
+**Video:** `<<YouTube URL>>`, under two minutes. It shows one real run on the QNX 8.0 target from start to end: the
+bench crash, a fresh copy of the driver crashing at the same line on the first replay, 939 messages shrunk to 4, and
+the new test failing on the buggy driver and passing on the fixed one. That run's log is
+[`runs/film/encore.log`](runs/film/encore.log); it was filmed with `host/console.py` (see Build and run).
+
 ## How it works
 
 1. **Record.** A small library linked into the driver (`lib/encore_rec.c`) copies every incoming message into a
@@ -40,6 +45,10 @@ crashes, then runs every step above. Its summary is [`runs/REPORT.md`](runs/REPO
 Every crash, original and replayed, was at `io_write() at busdrv.c:67` (from the core files). Seed 1's shortest replay:
 set the bus to 8 channels, select channel 7, shrink to 7 channels, write a frame.
 
+The run in the video, [`runs/film/encore.log`](runs/film/encore.log), is seed 1 again, one command at a time: the
+same 939 messages kept, the same crash line, back on the first replay, the same 4 messages after 56 replay runs, and
+its test, `sample/tests/encore_film.c`, fails on `busdrv` and passes on `busdrv-fixed`.
+
 The sample driver, `sample/busdrv.c`, is a sensor-bus resource manager with a real bug that only shows under one
 order of requests, possibly from different clients: select a channel, shrink the channel table below it, then
 write. `busdrv-fixed` is the same source built with `-DFIXED`.
@@ -57,9 +66,13 @@ the QEMU image made by the SDP's `mkqnximage --type=qemu --arch=x86_64`), Python
     python host/encore.py build           # qcc builds everything into build/x86_64
     python host/encore.py all --seeds 1 2 3
 
-Step by step: `deploy`, `crash RUN --seed N`, `replay RUN`, `shrink RUN`, `writetest RUN`, `build` (compiles the
-new test), `deploy`, `test RUN`, `show RUN`. `replay RUN --driver busdrv-fixed` shows the path where the crash
+Step by step: `deploy`, `crash RUN --seed N`, `replay RUN`, `shrink RUN`, `writetest RUN`, `test RUN` (builds and
+deploys the new test, then runs it on both drivers), `show RUN`. `replay RUN --driver busdrv-fixed` shows the path where the crash
 does not come back.
+
+`python host/console.py` serves http://127.0.0.1:4230/, a terminal page in large type for the video: type one of
+these commands (for example `python host/encore.py crash film --seed 1`) and it shows the output as it comes, with the
+key numbers repeated in tiles. It accepts only `host/encore.py` subcommands and one `grep`.
 
 ### Using it in your own resource manager
 
@@ -119,6 +132,7 @@ Lines from `runs/seed1/encore.log` that show it working:
 - `sample/busdrv.c`, `sample/busdrv.h`, `sample/bench.c`: the sample driver and its bench traffic
 - `sample/tests/`: tests written by Crash Encore
 - `host/encore.py`: the host tool
+- `host/console.py`: a browser terminal for the same commands, in large type (the video was filmed with it)
 - `runs/`: reports and logs of our runs
 
 ## Licence
