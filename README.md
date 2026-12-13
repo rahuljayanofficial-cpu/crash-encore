@@ -7,7 +7,7 @@ asked to do before, so nobody can make it crash again or tell whether a fix work
 driver was asked: in QNX every client request reaches a resource manager as a message, so the messages a driver
 received are its whole input from its clients.
 
-**Video:** `<<YouTube URL>>`, under two minutes. It shows one real run on the QNX 8.0 target from start to end: the
+**Video:** https://youtu.be/cBDKYXWcWsI, under two minutes. It shows one real run on the QNX 8.0 target from start to end: the
 bench crash, a fresh copy of the driver crashing at the same line on the first replay, 939 messages shrunk to 4, and
 the new test failing on the buggy driver and passing on the fixed one. That run's log is
 [`runs/film/encore.log`](runs/film/encore.log); it was filmed with `host/console.py` (see Build and run).
