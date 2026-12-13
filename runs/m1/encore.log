@@ -1,0 +1,12 @@
+== crash: bench traffic against the sample driver (seed 1)
+bench: driver went away after 934 client operations (frames 560, reads 344, selects 20, channel changes 9, reopens 1)
+core file: /var/dumper/busdrv.core
+encore_dump: saved 939 messages from /encore.busdrv (939 recorded since the driver started, 0 not usable), driver path /dev/sensbus
+crash line, from the core file: io_write() at busdrv.c:67
+== replay: the saved messages into a fresh copy of the driver
+encore_replay: the driver died at replayed message 938 of 939 (file message 939, recorded #939, type 0x102), ended by signal 11 (segmentation violation)
+encore_replay: messages sent 938, opened implicitly 0, skipped 1
+core file: /var/dumper/busdrv.core
+crash line, original core: io_write() at busdrv.c:67
+crash line, replay core:   io_write() at busdrv.c:67
+same line: yes
